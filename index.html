@@ -1,0 +1,575 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un mensaje especial para ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fef5f9 0%, #fde8f3 50%, #fde2ed 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 182, 193, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 192, 203, 0.08) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            pointer-events: none;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .intro-screen {
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .intro-text {
+            font-size: 2.2rem;
+            font-weight: 400;
+            text-align: center;
+            color: #d4537f;
+            letter-spacing: 1px;
+            animation: fadeInUp 1s ease-out;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-line {
+            width: 40px;
+            height: 2px;
+            background: #d4537f;
+            margin: 0 auto;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .letter-screen {
+            padding: 20px;
+        }
+
+        .letter-container {
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .letter {
+            background: #fafafa;
+            padding: 45px 35px;
+            border-radius: 2px;
+            box-shadow: 0 8px 32px rgba(212, 83, 127, 0.12),
+                        0 2px 8px rgba(0, 0, 0, 0.06);
+            animation: letterAppear 0.8s ease-out;
+            position: relative;
+        }
+
+        @keyframes letterAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .letter-content {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: #4a4a4a;
+            letter-spacing: 0.3px;
+            font-weight: 300;
+        }
+
+        .letter-char {
+            opacity: 0;
+            animation: charAppear 0.05s ease-out forwards;
+        }
+
+        @keyframes charAppear {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .letter-signature {
+            margin-top: 25px;
+            text-align: right;
+            color: #d4537f;
+            font-size: 0.95rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .question-screen {
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .question-text {
+            font-size: 2rem;
+            text-align: center;
+            color: #d4537f;
+            letter-spacing: 0.5px;
+            animation: fadeInScale 0.8s ease-out;
+            font-weight: 400;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 20;
+        }
+
+        .button-wrapper {
+            position: relative;
+        }
+
+        .btn {
+            padding: 12px 35px;
+            font-size: 0.95rem;
+            border: 1.5px solid #d4537f;
+            background: transparent;
+            color: #d4537f;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #d4537f;
+            z-index: -1;
+            transition: left 0.3s ease;
+        }
+
+        .btn-yes:hover {
+            color: white;
+            box-shadow: 0 4px 15px rgba(212, 83, 127, 0.2);
+        }
+
+        .btn-yes:hover::before {
+            left: 0;
+        }
+
+        .btn-no {
+            background: transparent;
+            position: fixed;
+            z-index: 25;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-no:hover::before {
+            left: 0;
+        }
+
+        .celebration-screen {
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .celebration-message {
+            font-size: 1.3rem;
+            text-align: center;
+            color: #4a4a4a;
+            line-height: 2;
+            animation: fadeInUp 0.8s ease-out;
+            letter-spacing: 0.3px;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        .heart {
+            position: fixed;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 15;
+            animation: heartFloat 3s ease-in forwards;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: #d4537f;
+            border-radius: 8px 8px 0 0;
+            left: 0;
+            top: 0;
+        }
+
+        .heart::after {
+            left: 8px;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80vh) scale(0.5);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .intro-text {
+                font-size: 1.6rem;
+            }
+
+            .question-text {
+                font-size: 1.5rem;
+            }
+
+            .letter {
+                padding: 35px 25px;
+            }
+
+            .letter-content {
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 10px 28px;
+                font-size: 0.85rem;
+            }
+
+            .celebration-message {
+                font-size: 1.1rem;
+            }
+
+            .buttons-container {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .intro-text {
+                font-size: 1.4rem;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+            }
+
+            .letter {
+                padding: 30px 20px;
+            }
+
+            .letter-content {
+                font-size: 0.85rem;
+                line-height: 1.7;
+            }
+
+            .btn {
+                padding: 9px 22px;
+                font-size: 0.8rem;
+            }
+
+            .celebration-message {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+
+            .buttons-container {
+                gap: 12px;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .button-wrapper {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            .btn-yes {
+                min-width: 140px;
+            }
+        }
+
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-3px); }
+            40% { transform: translateX(3px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        .vibrate {
+            animation: vibrate 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="screen intro-screen active">
+        <div class="intro-line"></div>
+        <div class="intro-text">Hay algo que necesito decirte...</div>
+        <div class="intro-line"></div>
+    </div>
+
+    <div class="screen letter-screen">
+        <div class="letter-container">
+            <div class="letter">
+                <div class="letter-content" id="letterContent"></div>
+                <div class="letter-signature" id="letterSignature"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen question-screen">
+        <div class="question-text">¿Me perdonas?</div>
+        <div class="buttons-container">
+            <button class="btn btn-yes" id="btnYes">Sí</button>
+            <div class="button-wrapper">
+                <button class="btn btn-no" id="btnNo">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen celebration-screen">
+        <div class="celebration-message" id="celebrationMessage"></div>
+        <button class="btn btn-yes" id="btnRestart">Ver la carta de nuevo</button>
+    </div>
+</div>
+
+<script>
+    const screens = document.querySelectorAll('.screen');
+    let currentScreen = 0;
+    let noClickCount = 0;
+    
+    const noTexts = [
+        'No',
+        'No',
+        '¿Seguro?',
+        '¿Estás seguro?',
+        'Piénsalo bien',
+        '¿De verdad no?',
+        'Vamos...',
+        'Dame una oportunidad',
+        'Por favor',
+        'Reconsidéralo',
+        '¿Neta que no?'
+    ];
+
+    const letterText = `Hola corazón,
+
+Lo siento mucho, no quería que te molestaras conmigo. Tuve que hacerte caso y por eso estuve muy mal... Discúlpame.
+
+Tú sabes que te amo demasiado y odio estar peleados.`;
+
+    const celebrationText = `Gracias por perdonarme.
+No me gusta estar peleados contigo porque eres alguien muy especial para mí.
+Te amo muchísimo.`;
+
+    function createHeart(x, y) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+    }
+
+    function createHearts() {
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => {
+                const x = Math.random() * window.innerWidth;
+                const y = window.innerHeight;
+                createHeart(x, y);
+            }, i * 120);
+        }
+    }
+
+    function typeText(element, text, callback) {
+        element.innerHTML = '';
+        let index = 0;
+
+        function typeCharacter() {
+            if (index < text.length) {
+                const char = text[index];
+                const span = document.createElement('span');
+                span.className = 'letter-char';
+                
+                if (char === '\n') {
+                    element.appendChild(document.createElement('br'));
+                } else {
+                    span.textContent = char;
+                    element.appendChild(span);
+                }
+
+                const delay = (char === '.' || char === ',' || char === '?') ? 80 : 30;
+                index++;
+                setTimeout(typeCharacter, delay);
+            } else {
+                if (callback) callback();
+            }
+        }
+        typeCharacter();
+    }
+
+    function nextScreen() {
+        screens[currentScreen].classList.remove('active');
+        currentScreen++;
+        
+        if (currentScreen < screens.length) {
+            screens[currentScreen].classList.add('active');
+
+            if (currentScreen === 1) {
+                setTimeout(() => {
+                    typeText(document.getElementById('letterContent'), letterText, () => {
+                        document.getElementById('letterSignature').textContent = 'Con todo mi amor...';
+                        setTimeout(nextScreen, 3500);
+                    });
+                }, 300);
+            } else if (currentScreen === 3) {
+                createHearts();
+                typeText(document.getElementById('celebrationMessage'), celebrationText);
+            }
+        }
+    }
+
+    document.getElementById('btnYes').addEventListener('click', () => {
+        nextScreen();
+        createHearts();
+    });
+
+    const btnNo = document.getElementById('btnNo');
+
+    function moveNoButton() {
+        noClickCount++;
+        const text = noTexts[Math.min(noClickCount, noTexts.length - 1)];
+        btnNo.textContent = text;
+
+        const maxWidth = window.innerWidth - 120;
+        const maxHeight = window.innerHeight - 50;
+        const newX = Math.random() * maxWidth;
+        const newY = Math.random() * maxHeight;
+
+        btnNo.style.left = newX + 'px';
+        btnNo.style.top = newY + 'px';
+
+        btnNo.classList.add('vibrate');
+        setTimeout(() => btnNo.classList.remove('vibrate'), 300);
+    }
+
+    btnNo.addEventListener('mouseenter', moveNoButton);
+    btnNo.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        moveNoButton();
+    });
+
+    moveNoButton();
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+        currentScreen = 0;
+        noClickCount = 0;
+        screens.forEach(s => s.classList.remove('active'));
+        screens[0].classList.add('active');
+        btnNo.style.left = '';
+        btnNo.style.top = '';
+        btnNo.textContent = 'No';
+        moveNoButton();
+    });
+
+    setTimeout(nextScreen, 2500);
+
+    window.addEventListener('resize', () => {
+        const maxWidth = window.innerWidth - 120;
+        const maxHeight = window.innerHeight - 50;
+        const x = parseFloat(btnNo.style.left) || 0;
+        const y = parseFloat(btnNo.style.top) || 0;
+        if (x > maxWidth) btnNo.style.left = maxWidth + 'px';
+        if (y > maxHeight) btnNo.style.top = maxHeight + 'px';
+    });
+</script>
+
+</body>
+</html>
+```
